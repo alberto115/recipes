@@ -5,16 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title }} · {{ site.title }}</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem; line-height: 1.5; }
-    h1 { font-size: 2.2rem; margin-bottom: .25rem; }
-    .meta { color: #555; margin-bottom: 1rem; }
-    img.hero { width: 100%; border-radius: .75rem; margin-bottom: 1.5rem; }
-    ul, ol { padding-left: 1.2rem; }
-    ol.steps li { font-size: 1.35rem; margin: 1.1rem 0; cursor: pointer; padding: .7rem;
-                  border-radius: .5rem; transition: background .15s; list-style-position: inside; }
-    ol.steps li.done { color: #999; text-decoration: line-through; background: #f2f7f2; }
-    ol.steps li:active { background: #eef; }
-    a { color: #056; }
+    :root {
+      --accent: #d4552a; --accent-dark: #b23f18; --bg: #faf7f2; --card: #ffffff;
+      --ink: #2b2118; --muted: #8a7d70; --line: #eee6dc; --ok: #3d8b4f;
+      --radius: 18px; --shadow: 0 10px 30px rgba(60,40,20,.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; line-height: 1.55; }
+    a { color: var(--accent); text-decoration: none; }
+
+    .hero { position: relative; max-width: 64rem; margin: 0 auto; }
+    .hero img { width: 100%; height: 46vh; min-height: 280px; object-fit: cover; display: block;
+                border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); }
+    .hero::after { content: ""; position: absolute; inset: 0; border-bottom-left-radius: var(--radius);
+                   border-bottom-right-radius: var(--radius);
+                   background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.55)); }
+    .hero-text { position: absolute; bottom: 1.4rem; left: 1.8rem; right: 1.8rem; z-index: 1; color: #fff; }
+    .hero-text h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 .4rem; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+    .back { position: absolute; top: 1rem; left: 1rem; z-index: 2; background: rgba(255,255,255,.9);
+            padding: .45rem .9rem; border-radius: 999px; font-weight: 600; font-size: .9rem; color: var(--ink) !important;
+            box-shadow: var(--shadow); }
+
+    .chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .2rem; }
+    .chip { background: rgba(255,255,255,.22); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.35);
+            padding: .3rem .85rem; border-radius: 999px; font-size: .9rem; font-weight: 600; }
+
+    .wrap { max-width: 64rem; margin: 2.2rem auto 4rem; padding: 0 1.5rem;
+            display: grid; grid-template-columns: 1fr 1.7fr; gap: 2.2rem; align-items: start; }
+    @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+            border: 1px solid var(--line); padding: 1.6rem; }
+    .card h2 { margin: 0 0 1rem; font-size: 1.25rem; display: flex; align-items: center; gap: .5rem; }
+    .card h2 .emoji { font-size: 1.4rem; }
+
+    ul.ing { list-style: none; margin: 0; padding: 0; }
+    ul.ing li { padding: .55rem 0; border-bottom: 1px dashed var(--line); font-size: 1.02rem; display: flex; gap: .6rem; align-items: baseline; }
+    ul.ing li:last-child { border-bottom: 0; }
+    ul.ing li::before { content: "•"; color: var(--accent); font-weight: bold; }
+
+    ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+    ol.steps li { counter-increment: s; position: relative; padding: 1rem 1rem 1rem 3.6rem; margin: .7rem 0;
+                  border-radius: 14px; cursor: pointer; font-size: 1.12rem; transition: all .18s; border: 1px solid transparent; }
+    ol.steps li::before { content: counter(s); position: absolute; left: .9rem; top: .95rem;
+                          width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent);
+                          color: #fff; font-weight: 700; font-size: .95rem; display: grid; place-items: center; }
+    ol.steps li:hover { background: #fdf1ea; border-color: #f5d8c8; }
+    ol.steps li.done { color: var(--muted); }
+    ol.steps li.done::before { content: "\2713"; background: var(--ok); }
+    ol.steps li.done { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
+
+    .progress-wrap { position: sticky; top: 0; z-index: 5; max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+    .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #e88b3a);
+                     border-radius: 999px; transition: width .3s; }
+    .progress-row { display: flex; justify-content: space-between; align-items: center; font-size: .85rem;
+                    color: var(--muted); padding: .5rem 0; }
+    #reset { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: .85rem; }
   </style>
   {% if page.photo %}
   <script type="application/ld+json">
@@ -32,23 +80,43 @@
   {% endif %}
 </head>
 <body>
-  <a href="{{ '/' | relative_url }}">&larr; All recipes</a>
-  <h1>{{ page.title }}</h1>
-  <p class="meta">
-    {% if page.time %}&#9201; {{ page.time }}{% endif %}
-    {% if page.servings %} &middot; &#127869; serves {{ page.servings }}{% endif %}
-  </p>
-  {% if page.photo %}<img class="hero" src="{{ page.photo | relative_url }}" alt="{{ page.title }}">{% endif %}
+  {% if page.photo %}
+  <header class="hero">
+    <a class="back" href="{{ '/' | relative_url }}">&larr; All recipes</a>
+    <img src="{{ page.photo | relative_url }}" alt="{{ page.title }}">
+    <div class="hero-text">
+      <h1>{{ page.title }}</h1>
+      <div class="chips">
+        {% if page.time %}<span class="chip">&#9201; {{ page.time }}</span>{% endif %}
+        {% if page.servings %}<span class="chip">&#127869; serves {{ page.servings }}</span>{% endif %}
+      </div>
+    </div>
+  </header>
+  {% else %}
+  <div class="wrap" style="grid-template-columns:1fr">
+    <h1>{{ page.title }}</h1>
+  </div>
+  {% endif %}
 
-  <h2>Ingredients</h2>
-  <ul>
-    {% for item in page.ingredients %}<li>{{ item }}</li>{% endfor %}
-  </ul>
+  <div class="progress-wrap">
+    <div class="progress-row"><span id="progress-label">0 of {{ page.steps | size }} steps</span><button id="reset" type="button">Start over</button></div>
+    <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
 
-  <h2>Steps</h2>
-  <ol class="steps" id="steps">
-    {% for step in page.steps %}<li>{{ step }}</li>{% endfor %}
-  </ol>
+  <main class="wrap">
+    <aside class="card">
+      <h2><span class="emoji">&#129372;</span> Ingredients</h2>
+      <ul class="ing">
+        {% for item in page.ingredients %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    </aside>
+    <section class="card">
+      <h2><span class="emoji">&#128073;</span> Steps</h2>
+      <ol class="steps" id="steps">
+        {% for step in page.steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+    </section>
+  </main>
 
   <script src="{{ '/assets/steps.js' | relative_url }}"></script>
 </body>
