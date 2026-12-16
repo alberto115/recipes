@@ -7,7 +7,8 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem; line-height: 1.5; }
     h1 { font-size: 2.2rem; margin-bottom: .25rem; }
-    .meta { color: #555; margin-bottom: 2rem; }
+    .meta { color: #555; margin-bottom: 1rem; }
+    img.hero { width: 100%; border-radius: .75rem; margin-bottom: 1.5rem; }
     ul, ol { padding-left: 1.2rem; }
     ol.steps li { font-size: 1.35rem; margin: 1.1rem 0; cursor: pointer; padding: .7rem;
                   border-radius: .5rem; transition: background .15s; list-style-position: inside; }
@@ -15,6 +16,20 @@
     ol.steps li:active { background: #eef; }
     a { color: #056; }
   </style>
+  {% if page.photo %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    "name": {{ page.title | jsonify }},
+    "image": {{ page.photo | relative_url | absolute_url | jsonify }},
+    "recipeIngredient": {{ page.ingredients | jsonify }},
+    "recipeInstructions": [{% for step in page.steps %}{"@type": "HowToStep", "text": {{ step | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}]
+    {% if page.totalTime %},"totalTime": {{ page.totalTime | jsonify }}{% endif %}
+    {% if page.servings %},"recipeYield": {{ page.servings | jsonify }}{% endif %}
+  }
+  </script>
+  {% endif %}
 </head>
 <body>
   <a href="{{ '/' | relative_url }}">&larr; All recipes</a>
@@ -23,6 +38,7 @@
     {% if page.time %}&#9201; {{ page.time }}{% endif %}
     {% if page.servings %} &middot; &#127869; serves {{ page.servings }}{% endif %}
   </p>
+  {% if page.photo %}<img class="hero" src="{{ page.photo | relative_url }}" alt="{{ page.title }}">{% endif %}
 
   <h2>Ingredients</h2>
   <ul>
