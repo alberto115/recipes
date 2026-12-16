@@ -3,7 +3,7 @@ title: Chili con Carne
 time: 45 min
 totalTime: PT45M
 servings: 4
-photo: /assets/images/chili-con-carne.jpg
+photo: /assets/BCC2CB50-A3DD-4B9A-A7DA-FF10E0C0C0D9.jpeg
 ingredients:
   - 500 g ground beef
   - 1 onion, diced
