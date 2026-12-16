@@ -7,17 +7,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ site.title }}</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem; }
-    li { font-size: 1.4rem; margin: .8rem 0; }
+    :root { --accent: #d4552a; --bg: #faf7f2; --ink: #2b2118; --muted: #8a7d70;
+            --card: #fff; --line: #eee6dc; --radius: 18px; --shadow: 0 10px 30px rgba(60,40,20,.08); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; }
+    header { text-align: center; padding: 3.5rem 1.5rem 2rem; }
+    header h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 0 0 .5rem; }
+    header p { color: var(--muted); font-size: 1.15rem; margin: 0; }
+    .grid { max-width: 64rem; margin: 0 auto 4rem; padding: 0 1.5rem;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.6rem; }
+    a.card { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+             border: 1px solid var(--line); color: inherit; display: block;
+             transition: transform .18s, box-shadow .18s; }
+    a.card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(60,40,20,.14); }
+    .ph { height: 170px; background: linear-gradient(135deg, #f3c98b, #d4552a); display: grid; place-items: center; font-size: 3rem; }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .body { padding: 1.1rem 1.3rem 1.3rem; }
+    .body h2 { margin: 0 0 .35rem; font-size: 1.25rem; }
+    .body .meta { color: var(--muted); font-size: .9rem; }
   </style>
 </head>
 <body>
-  <h1>{{ site.title }}</h1>
-  <ul>
+  <header>
+    <h1>&#127859; {{ site.title }}</h1>
+    <p>Cook something good tonight.</p>
+  </header>
+  <div class="grid">
     {% assign recipes = site.recipes | sort: "title" %}
     {% for recipe in recipes %}
-      <li><a href="{{ recipe.url | relative_url }}">{{ recipe.title }}</a></li>
+      <a class="card" href="{{ recipe.url | relative_url }}">
+        <div class="ph">{% if recipe.photo %}<img src="{{ recipe.photo | relative_url }}" alt="{{ recipe.title }}">{% else %}&#127858;{% endif %}</div>
+        <div class="body">
+          <h2>{{ recipe.title }}</h2>
+          <p class="meta">{% if recipe.time %}&#9201; {{ recipe.time }}{% endif %}{% if recipe.servings %} &middot; serves {{ recipe.servings }}{% endif %}</p>
+        </div>
+      </a>
     {% endfor %}
-  </ul>
+  </div>
 </body>
 </html>
