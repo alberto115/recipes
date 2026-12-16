@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} · {{ site.title }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem; line-height: 1.5; }
+    h1 { font-size: 2.2rem; margin-bottom: .25rem; }
+    .meta { color: #555; margin-bottom: 2rem; }
+    ul, ol { padding-left: 1.2rem; }
+    ol.steps li { font-size: 1.35rem; margin: 1.1rem 0; cursor: pointer; padding: .7rem;
+                  border-radius: .5rem; transition: background .15s; list-style-position: inside; }
+    ol.steps li.done { color: #999; text-decoration: line-through; background: #f2f7f2; }
+    ol.steps li:active { background: #eef; }
+    a { color: #056; }
+  </style>
+</head>
+<body>
+  <a href="{{ '/' | relative_url }}">&larr; All recipes</a>
+  <h1>{{ page.title }}</h1>
+  <p class="meta">
+    {% if page.time %}&#9201; {{ page.time }}{% endif %}
+    {% if page.servings %} &middot; &#127869; serves {{ page.servings }}{% endif %}
+  </p>
+
+  <h2>Ingredients</h2>
+  <ul>
+    {% for item in page.ingredients %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+
+  <h2>Steps</h2>
+  <ol class="steps" id="steps">
+    {% for step in page.steps %}<li>{{ step }}</li>{% endfor %}
+  </ol>
+
+  <script src="{{ '/assets/steps.js' | relative_url }}"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+title: Our Recipes
+collections:
+  recipes:
+    output: true
+    permalink: /:name/
+defaults:
+  - scope:
+      path: ""
+      type: recipes
+    values:
+      layout: recipe

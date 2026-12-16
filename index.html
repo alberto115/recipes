@@ -1,0 +1,23 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem; }
+    li { font-size: 1.4rem; margin: .8rem 0; }
+  </style>
+</head>
+<body>
+  <h1>{{ site.title }}</h1>
+  <ul>
+    {% assign recipes = site.recipes | sort: "title" %}
+    {% for recipe in recipes %}
+      <li><a href="{{ recipe.url | relative_url }}">{{ recipe.title }}</a></li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
