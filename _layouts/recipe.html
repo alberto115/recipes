@@ -6,7 +6,7 @@
   <title>{{ page.title }} · {{ site.title }}</title>
   <style>
     :root {
-      --accent: #d4552a; --accent-dark: #b23f18; --bg: #faf7f2; --card: #ffffff;
+      --accent: #d4552a; --bg: #faf7f2; --card: #ffffff;
       --ink: #2b2118; --muted: #8a7d70; --line: #eee6dc; --ok: #3d8b4f;
       --radius: 18px; --shadow: 0 10px 30px rgba(60,40,20,.08);
     }
@@ -30,6 +30,8 @@
     .chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .2rem; }
     .chip { background: rgba(255,255,255,.22); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.35);
             padding: .3rem .85rem; border-radius: 999px; font-size: .9rem; font-weight: 600; }
+    .nohero { max-width: 64rem; margin: 2.5rem auto 0; padding: 0 1.5rem; }
+    .nohero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .3rem; }
 
     .wrap { max-width: 64rem; margin: 2.2rem auto 4rem; padding: 0 1.5rem;
             display: grid; grid-template-columns: 1fr 1.7fr; gap: 2.2rem; align-items: start; }
@@ -38,23 +40,21 @@
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
             border: 1px solid var(--line); padding: 1.6rem; }
     .card h2 { margin: 0 0 1rem; font-size: 1.25rem; display: flex; align-items: center; gap: .5rem; }
-    .card h2 .emoji { font-size: 1.4rem; }
 
-    ul.ing { list-style: none; margin: 0; padding: 0; }
-    ul.ing li { padding: .55rem 0; border-bottom: 1px dashed var(--line); font-size: 1.02rem; display: flex; gap: .6rem; align-items: baseline; }
-    ul.ing li:last-child { border-bottom: 0; }
-    ul.ing li::before { content: "•"; color: var(--accent); font-weight: bold; }
+    .card ul { list-style: none; margin: 0; padding: 0; }
+    .card ul li { padding: .55rem 0; border-bottom: 1px dashed var(--line); font-size: 1.02rem; display: flex; gap: .6rem; align-items: baseline; }
+    .card ul li:last-child { border-bottom: 0; }
+    .card ul li::before { content: "\2022"; color: var(--accent); font-weight: bold; }
 
-    ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
-    ol.steps li { counter-increment: s; position: relative; padding: 1rem 1rem 1rem 3.6rem; margin: .7rem 0;
+    .card ol { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+    .card ol li { counter-increment: s; position: relative; padding: 1rem 1rem 1rem 3.6rem; margin: .7rem 0;
                   border-radius: 14px; cursor: pointer; font-size: 1.12rem; transition: all .18s; border: 1px solid transparent; }
-    ol.steps li::before { content: counter(s); position: absolute; left: .9rem; top: .95rem;
+    .card ol li::before { content: counter(s); position: absolute; left: .9rem; top: .95rem;
                           width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent);
                           color: #fff; font-weight: 700; font-size: .95rem; display: grid; place-items: center; }
-    ol.steps li:hover { background: #fdf1ea; border-color: #f5d8c8; }
-    ol.steps li.done { color: var(--muted); }
-    ol.steps li.done::before { content: "\2713"; background: var(--ok); }
-    ol.steps li.done { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
+    .card ol li:hover { background: #fdf1ea; border-color: #f5d8c8; }
+    .card ol li.done { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
+    .card ol li.done::before { content: "\2713"; background: var(--ok); }
 
     .progress-wrap { position: sticky; top: 0; z-index: 5; max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
     .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
@@ -64,20 +64,6 @@
                     color: var(--muted); padding: .5rem 0; }
     #reset { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: .85rem; }
   </style>
-  {% if page.photo %}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Recipe",
-    "name": {{ page.title | jsonify }},
-    "image": {{ page.photo | relative_url | absolute_url | jsonify }},
-    "recipeIngredient": {{ page.ingredients | jsonify }},
-    "recipeInstructions": [{% for step in page.steps %}{"@type": "HowToStep", "text": {{ step | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}]
-    {% if page.totalTime %},"totalTime": {{ page.totalTime | jsonify }}{% endif %}
-    {% if page.servings %},"recipeYield": {{ page.servings | jsonify }}{% endif %}
-  }
-  </script>
-  {% endif %}
 </head>
 <body>
   {% if page.photo %}
@@ -93,30 +79,21 @@
     </div>
   </header>
   {% else %}
-  <div class="wrap" style="grid-template-columns:1fr">
-    <h1>{{ page.title }}</h1>
-  </div>
+  <div class="nohero"><h1>{{ page.title }}</h1></div>
   {% endif %}
 
   <div class="progress-wrap">
-    <div class="progress-row"><span id="progress-label">0 of {{ page.steps | size }} steps</span><button id="reset" type="button">Start over</button></div>
+    <div class="progress-row"><span id="progress-label">Loading&hellip;</span><button id="reset" type="button">Start over</button></div>
     <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
   </div>
 
   <main class="wrap">
-    <aside class="card">
-      <h2><span class="emoji">&#129372;</span> Ingredients</h2>
-      <ul class="ing">
-        {% for item in page.ingredients %}<li>{{ item }}</li>{% endfor %}
-      </ul>
-    </aside>
-    <section class="card">
-      <h2><span class="emoji">&#128073;</span> Steps</h2>
-      <ol class="steps" id="steps">
-        {% for step in page.steps %}<li>{{ step }}</li>{% endfor %}
-      </ol>
-    </section>
+    <aside class="card" id="ingredients-card"></aside>
+    <section class="card" id="steps-card"></section>
   </main>
+
+  <!-- Raw markdown body; JS splits it into cards and builds the Recipe JSON-LD -->
+  <div id="raw-content" hidden>{{ content }}</div>
 
   <script src="{{ '/assets/steps.js' | relative_url }}"></script>
 </body>
