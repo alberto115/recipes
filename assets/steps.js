@@ -1,36 +1,11 @@
 (function () {
-  var raw = document.getElementById('raw-content');
   var ingCard = document.getElementById('ingredients-card');
   var stepsCard = document.getElementById('steps-card');
-  if (!raw || !ingCard || !stepsCard) return;
+  if (!stepsCard) return;
 
-  // Group body elements under the heading that precedes them.
-  // Iterate once, in document order, without mutating the DOM while iterating.
-  var groups = {};
-  var current = null;
-  Array.prototype.forEach.call(raw.children, function (el) {
-    if (/^H[1-3]$/.test(el.tagName)) {
-      current = el.textContent.trim().toLowerCase();
-      groups[current] = { h: el, items: [] };
-    } else if (current && groups[current]) {
-      groups[current].items.push(el);
-    }
-  });
+  var ing = ingCard ? ingCard.querySelector('ul') : null;
+  var stepsList = stepsCard.querySelector('ol');
 
-  // Move a section's heading and its lists into its card, in order.
-  function build(name, card, title) {
-    var g = groups[name];
-    if (!g) return null;
-    g.h.textContent = title;
-    card.appendChild(g.h);
-    g.items.forEach(function (el) { card.appendChild(el); });
-    return card.querySelector('ul, ol');
-  }
-
-  var ing = build('ingredients', ingCard, '\uD83E\uDDFA Ingredients');
-  var stepsList = build('steps', stepsCard, '\uD83D\uDC49 Steps');
-
-  // Recipe JSON-LD from the rendered DOM (for homeview / recipe-aware consumers)
   function texts(list) {
     return list ? Array.prototype.map.call(list.children, function (li) { return li.textContent.trim(); }) : [];
   }
@@ -49,7 +24,6 @@
   ldEl.textContent = JSON.stringify(ld, null, 2);
   document.head.appendChild(ldEl);
 
-  // Step tapping + progress bar
   var fill = document.getElementById('progress-fill');
   var label = document.getElementById('progress-label');
   var reset = document.getElementById('reset');
