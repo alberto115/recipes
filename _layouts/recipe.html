@@ -82,18 +82,30 @@
   <div class="nohero"><h1>{{ page.title }}</h1></div>
   {% endif %}
 
+  {%- comment -%}
+    Split the rendered markdown body at the Ingredients and Steps headings (kramdown emits these ids).
+    If the split fails, fall back to showing the full body in the steps card.
+  {%- endcomment -%}
+  {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
+  {% assign ingBody = ingSplit[1] | split: '<h2 id="steps">' %}
+  {% assign hasSections = false %}
+  {% if ingSplit[1] != empty and ingBody[1] != empty %}{% assign hasSections = true %}{% endif %}
+
   <div class="progress-wrap">
     <div class="progress-row"><span id="progress-label">Loading&hellip;</span><button id="reset" type="button">Start over</button></div>
     <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
   </div>
 
   <main class="wrap">
-    <aside class="card" id="ingredients-card"></aside>
-    <section class="card" id="steps-card"></section>
+    <aside class="card" id="ingredients-card">
+      {% if hasSections %}<h2>&#129514; Ingredients</h2>{{ ingBody[0] }}{% endif %}
+    </aside>
+    <section class="card" id="steps-card">
+      {% if hasSections %}<h2>&#128073; Steps</h2>{{ ingBody[1] }}{% else %}
+        <h2>&#128073; Recipe</h2>{{ content }}
+      {% endif %}
+    </section>
   </main>
-
-  <!-- Raw markdown body; JS splits it into cards and builds the Recipe JSON-LD -->
-  <div id="raw-content" hidden>{{ content }}</div>
 
   <script src="{{ '/assets/steps.js' | relative_url }}"></script>
 </body>
