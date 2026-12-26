@@ -71,17 +71,7 @@
     {% if section == 'ingredients' and prefix2 == '- ' %}{% assign ingCount = ingCount | plus: 1 %}{% endif %}
     {% assign firstChar = line | slice: 0, 1 %}
     {% assign isStep = false %}
-    {% case firstChar %}
-      {% when '1' %}{% assign isStep = true %}
-      {% when '2' %}{% assign isStep = true %}
-      {% when '3' %}{% assign isStep = true %}
-      {% when '4' %}{% assign isStep = true %}
-      {% when '5' %}{% assign isStep = true %}
-      {% when '6' %}{% assign isStep = true %}
-      {% when '7' %}{% assign isStep = true %}
-      {% when '8' %}{% assign isStep = true %}
-      {% when '9' %}{% assign isStep = true %}
-    {% endcase %}
+    {% if firstChar == '1' or firstChar == '2' or firstChar == '3' or firstChar == '4' or firstChar == '5' or firstChar == '6' or firstChar == '7' or firstChar == '8' or firstChar == '9' %}{% assign isStep = true %}{% endif %}
     {% if section == 'steps' and isStep and line contains '. ' %}{% assign stepCount = stepCount | plus: 1 %}{% endif %}
   {% endfor %}
   {% assign hasData = false %}
