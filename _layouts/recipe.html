@@ -14,7 +14,6 @@
     body { margin: 0; background: var(--bg); color: var(--ink);
            font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; line-height: 1.55; }
     a { color: var(--accent); text-decoration: none; }
-
     .hero { position: relative; max-width: 64rem; margin: 0 auto; }
     .hero img { width: 100%; height: 46vh; min-height: 280px; object-fit: cover; display: block;
                 border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); }
@@ -26,26 +25,21 @@
     .back { position: absolute; top: 1rem; left: 1rem; z-index: 2; background: rgba(255,255,255,.9);
             padding: .45rem .9rem; border-radius: 999px; font-weight: 600; font-size: .9rem; color: var(--ink) !important;
             box-shadow: var(--shadow); }
-
     .chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .2rem; }
     .chip { background: rgba(255,255,255,.22); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.35);
             padding: .3rem .85rem; border-radius: 999px; font-size: .9rem; font-weight: 600; }
     .nohero { max-width: 64rem; margin: 2.5rem auto 0; padding: 0 1.5rem; }
     .nohero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .3rem; }
-
     .wrap { max-width: 64rem; margin: 2.2rem auto 4rem; padding: 0 1.5rem;
             display: grid; grid-template-columns: 1fr 1.7fr; gap: 2.2rem; align-items: start; }
     @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } }
-
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
             border: 1px solid var(--line); padding: 1.6rem; }
     .card h2 { margin: 0 0 1rem; font-size: 1.25rem; display: flex; align-items: center; gap: .5rem; }
-
     .card ul { list-style: none; margin: 0; padding: 0; }
     .card ul li { padding: .55rem 0; border-bottom: 1px dashed var(--line); font-size: 1.02rem; display: flex; gap: .6rem; align-items: baseline; }
     .card ul li:last-child { border-bottom: 0; }
     .card ul li::before { content: "\2022"; color: var(--accent); font-weight: bold; }
-
     .card ol { list-style: none; counter-reset: s; margin: 0; padding: 0; }
     .card ol li { counter-increment: s; position: relative; padding: 1rem 1rem 1rem 3.6rem; margin: .7rem 0;
                   border-radius: 14px; cursor: pointer; font-size: 1.12rem; transition: all .18s; border: 1px solid transparent; }
@@ -55,7 +49,6 @@
     .card ol li:hover { background: #fdf1ea; border-color: #f5d8c8; }
     .card ol li.done { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
     .card ol li.done::before { content: "\2713"; background: var(--ok); }
-
     .progress-wrap { position: sticky; top: 0; z-index: 5; max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
     .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #e88b3a);
@@ -65,40 +58,81 @@
     #reset { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: .85rem; }
   </style>
 
-  {%- comment -%}
-    Split the rendered markdown body at the Ingredients and Steps headings (kramdown emits these ids).
-  {%- endcomment -%}
-  {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
-  {% assign ingParts = ingSplit[1] | split: '</h2>' %}
-  {% assign ingList = ingParts[1] %}
-  {% assign stepSplit = ingList | split: '<h2 id="steps">' %}
-  {% assign stepParts = stepSplit[1] | split: '</h2>' %}
-  {% assign stepList = stepParts[1] %}
-  {% assign hasSections = false %}
-  {% if ingParts[1] != empty and stepParts[1] != empty %}{% assign hasSections = true %}{% endif %}
+  {%- comment -%} Parse raw markdown lines so display and JSON-LD use the same source. {%- endcomment -%}
+  {% assign lines = page.content | split: '
+' %}
+  {% assign section = 'none' %}
+  {% assign ingCount = 0 %}
+  {% assign stepCount = 0 %}
+  {% for line in lines %}
+    {% if line == '## Ingredients' %}{% assign section = 'ingredients' %}{% endif %}
+    {% if line == '## Steps' %}{% assign section = 'steps' %}{% endif %}
+    {% assign prefix2 = line | slice: 0, 2 %}
+    {% if section == 'ingredients' and prefix2 == '- ' %}{% assign ingCount = ingCount | plus: 1 %}{% endif %}
+    {% assign firstChar = line | slice: 0, 1 %}
+    {% assign isStep = false %}
+    {% case firstChar %}
+      {% when '1' %}{% assign isStep = true %}
+      {% when '2' %}{% assign isStep = true %}
+      {% when '3' %}{% assign isStep = true %}
+      {% when '4' %}{% assign isStep = true %}
+      {% when '5' %}{% assign isStep = true %}
+      {% when '6' %}{% assign isStep = true %}
+      {% when '7' %}{% assign isStep = true %}
+      {% when '8' %}{% assign isStep = true %}
+      {% when '9' %}{% assign isStep = true %}
+    {% endcase %}
+    {% if section == 'steps' and isStep and line contains '. ' %}{% assign stepCount = stepCount | plus: 1 %}{% endif %}
+  {% endfor %}
+  {% assign hasData = false %}
+  {% if ingCount > 0 and stepCount > 0 %}{% assign hasData = true %}{% endif %}
 
-  {% if hasSections %}
-  {%- comment -%} Static Recipe JSON-LD, parsed from the body HTML so non-JS consumers can read it. {%- endcomment -%}
+  {% if hasData %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Recipe",
     "name": {{ page.title | jsonify }},
-    {% if page.photo %}"image": {{ page.photo | relative_url | absolute_url | jsonify }},
-    {% endif %}
+    {% if page.photo %}"image": {{ page.photo | relative_url | absolute_url | jsonify }},{% endif %}
     "recipeIngredient": [
-      {%- assign ingItems = ingList | split: '<li>' -%}
-      {%- for item in ingItems offset:1 -%}
-        {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
-        {{ clean | jsonify }}{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
+      {% assign section = 'none' %}
+      {% assign firstIng = true %}
+      {% for line in lines %}
+        {% if line == '## Ingredients' %}{% assign section = 'ingredients' %}{% endif %}
+        {% if line == '## Steps' %}{% assign section = 'steps' %}{% endif %}
+        {% assign prefix2 = line | slice: 0, 2 %}
+        {% if section == 'ingredients' and prefix2 == '- ' %}
+          {% if firstIng %}{% assign firstIng = false %}{% else %},{% endif %}
+          {{ line | remove_first: '- ' | jsonify }}
+        {% endif %}
+      {% endfor %}
     ],
     "recipeInstructions": [
-      {%- assign stepItems = stepList | split: '<li>' -%}
-      {%- for item in stepItems offset:1 -%}
-        {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
-        {"@type": "HowToStep", "text": {{ clean | jsonify }}}{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
+      {% assign section = 'none' %}
+      {% assign firstStep = true %}
+      {% for line in lines %}
+        {% if line == '## Ingredients' %}{% assign section = 'ingredients' %}{% endif %}
+        {% if line == '## Steps' %}{% assign section = 'steps' %}{% endif %}
+        {% assign firstChar = line | slice: 0, 1 %}
+        {% assign isStep = false %}
+        {% case firstChar %}
+          {% when '1' %}{% assign isStep = true %}
+          {% when '2' %}{% assign isStep = true %}
+          {% when '3' %}{% assign isStep = true %}
+          {% when '4' %}{% assign isStep = true %}
+          {% when '5' %}{% assign isStep = true %}
+          {% when '6' %}{% assign isStep = true %}
+          {% when '7' %}{% assign isStep = true %}
+          {% when '8' %}{% assign isStep = true %}
+          {% when '9' %}{% assign isStep = true %}
+        {% endcase %}
+        {% if section == 'steps' and isStep and line contains '. ' %}
+          {% assign prefix = line | split: '. ' | first %}
+          {% assign stepText = line | remove_first: prefix | remove_first: '. ' %}
+          {% if firstStep %}{% assign firstStep = false %}{% else %},{% endif %}
+          {"@type": "HowToStep", "text": {{ stepText | jsonify }}}
+        {% endif %}
+      {% endfor %}
     ],
     "totalTime": {{ page.totalTime | default: '' | jsonify }},
     "recipeYield": {{ page.servings | default: '' | jsonify }}
@@ -130,11 +164,49 @@
 
   <main class="wrap">
     <aside class="card" id="ingredients-card">
-      {% if hasSections %}<h2>&#129514; Ingredients</h2>{{ ingList }}{% endif %}
+      {% if hasData %}
+      <h2>&#129514; Ingredients</h2>
+      <ul>
+        {% assign section = 'none' %}
+        {% for line in lines %}
+          {% if line == '## Ingredients' %}{% assign section = 'ingredients' %}{% endif %}
+          {% if line == '## Steps' %}{% assign section = 'steps' %}{% endif %}
+          {% assign prefix2 = line | slice: 0, 2 %}
+          {% if section == 'ingredients' and prefix2 == '- ' %}<li>{{ line | remove_first: '- ' }}</li>{% endif %}
+        {% endfor %}
+      </ul>
+      {% endif %}
     </aside>
     <section class="card" id="steps-card">
-      {% if hasSections %}<h2>&#128073; Steps</h2>{{ stepList }}{% else %}
-        <h2>&#128073; Recipe</h2>{{ content }}
+      {% if hasData %}
+      <h2>&#128073; Steps</h2>
+      <ol>
+        {% assign section = 'none' %}
+        {% for line in lines %}
+          {% if line == '## Ingredients' %}{% assign section = 'ingredients' %}{% endif %}
+          {% if line == '## Steps' %}{% assign section = 'steps' %}{% endif %}
+          {% assign firstChar = line | slice: 0, 1 %}
+          {% assign isStep = false %}
+          {% case firstChar %}
+            {% when '1' %}{% assign isStep = true %}
+            {% when '2' %}{% assign isStep = true %}
+            {% when '3' %}{% assign isStep = true %}
+            {% when '4' %}{% assign isStep = true %}
+            {% when '5' %}{% assign isStep = true %}
+            {% when '6' %}{% assign isStep = true %}
+            {% when '7' %}{% assign isStep = true %}
+            {% when '8' %}{% assign isStep = true %}
+            {% when '9' %}{% assign isStep = true %}
+          {% endcase %}
+          {% if section == 'steps' and isStep and line contains '. ' %}
+            {% assign prefix = line | split: '. ' | first %}
+            {% assign stepText = line | remove_first: prefix | remove_first: '. ' %}
+            <li>{{ stepText }}</li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+      {% else %}
+      <h2>&#128073; Recipe</h2>{{ content }}
       {% endif %}
     </section>
   </main>
