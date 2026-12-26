@@ -64,6 +64,45 @@
                     color: var(--muted); padding: .5rem 0; }
     #reset { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: .85rem; }
   </style>
+
+  {%- comment -%}
+    Split the rendered markdown body at the Ingredients and Steps headings (kramdown emits these ids).
+  {%- endcomment -%}
+  {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
+  {% assign ingBody = ingSplit[1] | split: '<h2 id="steps">' %}
+  {% assign hasSections = false %}
+  {% if ingSplit[1] != empty and ingBody[1] != empty %}{% assign hasSections = true %}{% endif %}
+
+  {% if hasSections %}
+  {%- comment -%} Static Recipe JSON-LD, parsed from the body HTML so non-JS consumers can read it. {%- endcomment -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    "name": {{ page.title | jsonify }},
+    {% if page.photo %}"image": {{ page.photo | relative_url | absolute_url | jsonify }},
+    {% endif %}
+    "recipeIngredient": [
+      {%- assign ingItems = ingBody[0] | split: '<li>' -%}
+      {%- for item in ingItems offset:1 -%}
+        {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
+        {{ clean | jsonify }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ],
+    "recipeInstructions": [
+      {%- assign stepItems = ingBody[1] | split: '<li>' -%}
+      {%- for item in stepItems offset:1 -%}
+        {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
+        {"@type": "HowToStep", "text": {{ clean | jsonify }}}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ],
+    {% if page.totalTime %}"totalTime": {{ page.totalTime | jsonify }},
+    {% endif %}
+    {% if page.servings %}"recipeYield": {{ page.servings | jsonify }}
+    {% endif %}
+  }
+  </script>
+  {% endif %}
 </head>
 <body>
   {% if page.photo %}
@@ -81,15 +120,6 @@
   {% else %}
   <div class="nohero"><h1>{{ page.title }}</h1></div>
   {% endif %}
-
-  {%- comment -%}
-    Split the rendered markdown body at the Ingredients and Steps headings (kramdown emits these ids).
-    If the split fails, fall back to showing the full body in the steps card.
-  {%- endcomment -%}
-  {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
-  {% assign ingBody = ingSplit[1] | split: '<h2 id="steps">' %}
-  {% assign hasSections = false %}
-  {% if ingSplit[1] != empty and ingBody[1] != empty %}{% assign hasSections = true %}{% endif %}
 
   <div class="progress-wrap">
     <div class="progress-row"><span id="progress-label">Loading&hellip;</span><button id="reset" type="button">Start over</button></div>
