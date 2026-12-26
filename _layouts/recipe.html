@@ -57,45 +57,19 @@
                     color: var(--muted); padding: .5rem 0; }
     #reset { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: .85rem; }
   </style>
-
-  {%- comment -%}
-    Split rendered HTML at the Steps heading first, then remove each heading element.
-  {%- endcomment -%}
-  {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
-  {% assign sections = ingSplit[1] | split: '<h2 id="steps">' %}
-  {% assign ingParts = sections[0] | split: '</h2>' %}
-  {% assign ingList = ingParts[1] %}
-  {% assign stepParts = sections[1] | split: '</h2>' %}
-  {% assign stepList = stepParts[1] %}
-  {% assign hasSections = false %}
-  {% if sections[1] != empty and ingParts[1] != empty and stepParts[1] != empty %}{% assign hasSections = true %}{% endif %}
-
-  {% if hasSections %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Recipe",
     "name": {{ page.title | jsonify }},
-    {% if page.photo %}"image": {{ page.photo | relative_url | absolute_url | jsonify }},{% endif %}
-    "recipeIngredient": [
-      {%- assign ingItems = ingList | split: '<li>' -%}
-      {%- for item in ingItems offset:1 -%}
-        {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
-        {{ clean | jsonify }}{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ],
-    "recipeInstructions": [
-      {%- assign stepItems = stepList | split: '<li>' -%}
-      {%- for item in stepItems offset:1 -%}
-        {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
-        {"@type": "HowToStep", "text": {{ clean | jsonify }}}{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ],
-    "totalTime": {{ page.totalTime | default: '' | jsonify }},
-    "recipeYield": {{ page.servings | default: '' | jsonify }}
+    {% if page.photo %}"image": {{ page.photo | relative_url | absolute_url | jsonify }},
+    {% endif %}
+    "recipeIngredient": {{ page.ingredients | jsonify }},
+    "recipeInstructions": [{% for step in page.steps %}{"@type": "HowToStep", "text": {{ step | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}]
+    {% if page.totalTime %},"totalTime": {{ page.totalTime | jsonify }}{% endif %}
+    {% if page.servings %},"recipeYield": {{ page.servings | jsonify }}{% endif %}
   }
   </script>
-  {% endif %}
 </head>
 <body>
   {% if page.photo %}
@@ -115,18 +89,22 @@
   {% endif %}
 
   <div class="progress-wrap">
-    <div class="progress-row"><span id="progress-label">Loading&hellip;</span><button id="reset" type="button">Start over</button></div>
+    <div class="progress-row"><span id="progress-label">0 of {{ page.steps | size }} steps</span><button id="reset" type="button">Start over</button></div>
     <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
   </div>
 
   <main class="wrap">
     <aside class="card" id="ingredients-card">
-      {% if hasSections %}<h2>&#129514; Ingredients</h2>{{ ingList }}{% endif %}
+      <h2>&#129514; Ingredients</h2>
+      <ul>
+        {% for item in page.ingredients %}<li>{{ item }}</li>{% endfor %}
+      </ul>
     </aside>
     <section class="card" id="steps-card">
-      {% if hasSections %}<h2>&#128073; Steps</h2>{{ stepList }}{% else %}
-        <h2>&#128073; Recipe</h2>{{ content }}
-      {% endif %}
+      <h2>&#128073; Steps</h2>
+      <ol>
+        {% for step in page.steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
     </section>
   </main>
 
