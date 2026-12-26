@@ -69,9 +69,11 @@
     Split the rendered markdown body at the Ingredients and Steps headings (kramdown emits these ids).
   {%- endcomment -%}
   {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
-  {% assign ingBody = ingSplit[1] | split: '<h2 id="steps">' %}
+  {% assign ingList = ingSplit[1] | split: '</h2>' | last %}
+  {% assign stepSplit = ingList | split: '<h2 id="steps">' %}
+  {% assign stepList = stepSplit[1] | split: '</h2>' | last %}
   {% assign hasSections = false %}
-  {% if ingSplit[1] != empty and ingBody[1] != empty %}{% assign hasSections = true %}{% endif %}
+  {% if ingSplit[1] != empty and stepSplit[1] != empty %}{% assign hasSections = true %}{% endif %}
 
   {% if hasSections %}
   {%- comment -%} Static Recipe JSON-LD, parsed from the body HTML so non-JS consumers can read it. {%- endcomment -%}
@@ -83,14 +85,14 @@
     {% if page.photo %}"image": {{ page.photo | relative_url | absolute_url | jsonify }},
     {% endif %}
     "recipeIngredient": [
-      {%- assign ingItems = ingBody[0] | split: '<li>' -%}
+      {%- assign ingItems = ingList | split: '<li>' -%}
       {%- for item in ingItems offset:1 -%}
         {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
         {{ clean | jsonify }}{% unless forloop.last %},{% endunless %}
       {%- endfor -%}
     ],
     "recipeInstructions": [
-      {%- assign stepItems = ingBody[1] | split: '<li>' -%}
+      {%- assign stepItems = stepList | split: '<li>' -%}
       {%- for item in stepItems offset:1 -%}
         {%- assign clean = item | split: '</li>' | first | strip_html | strip_newlines | strip -%}
         {"@type": "HowToStep", "text": {{ clean | jsonify }}}{% unless forloop.last %},{% endunless %}
@@ -126,10 +128,10 @@
 
   <main class="wrap">
     <aside class="card" id="ingredients-card">
-      {% if hasSections %}<h2>&#129514; Ingredients</h2>{{ ingBody[0] }}{% endif %}
+      {% if hasSections %}<h2>&#129514; Ingredients</h2>{{ ingList }}{% endif %}
     </aside>
     <section class="card" id="steps-card">
-      {% if hasSections %}<h2>&#128073; Steps</h2>{{ ingBody[1] }}{% else %}
+      {% if hasSections %}<h2>&#128073; Steps</h2>{{ stepList }}{% else %}
         <h2>&#128073; Recipe</h2>{{ content }}
       {% endif %}
     </section>
