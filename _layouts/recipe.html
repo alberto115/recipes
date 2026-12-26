@@ -69,11 +69,13 @@
     Split the rendered markdown body at the Ingredients and Steps headings (kramdown emits these ids).
   {%- endcomment -%}
   {% assign ingSplit = content | split: '<h2 id="ingredients">' %}
-  {% assign ingList = ingSplit[1] | split: '</h2>' | last %}
+  {% assign ingParts = ingSplit[1] | split: '</h2>' %}
+  {% assign ingList = ingParts[1] %}
   {% assign stepSplit = ingList | split: '<h2 id="steps">' %}
-  {% assign stepList = stepSplit[1] | split: '</h2>' | last %}
+  {% assign stepParts = stepSplit[1] | split: '</h2>' %}
+  {% assign stepList = stepParts[1] %}
   {% assign hasSections = false %}
-  {% if ingSplit[1] != empty and stepSplit[1] != empty %}{% assign hasSections = true %}{% endif %}
+  {% if ingParts[1] != empty and stepParts[1] != empty %}{% assign hasSections = true %}{% endif %}
 
   {% if hasSections %}
   {%- comment -%} Static Recipe JSON-LD, parsed from the body HTML so non-JS consumers can read it. {%- endcomment -%}
