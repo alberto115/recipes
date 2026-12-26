@@ -96,10 +96,8 @@
         {"@type": "HowToStep", "text": {{ clean | jsonify }}}{% unless forloop.last %},{% endunless %}
       {%- endfor -%}
     ],
-    {% if page.totalTime %}"totalTime": {{ page.totalTime | jsonify }},
-    {% endif %}
-    {% if page.servings %}"recipeYield": {{ page.servings | jsonify }}
-    {% endif %}
+    "totalTime": {{ page.totalTime | default: '' | jsonify }},
+    "recipeYield": {{ page.servings | default: '' | jsonify }}
   }
   </script>
   {% endif %}
